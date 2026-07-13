@@ -707,6 +707,7 @@ window.PT = window.PT || {};
       }
 
       const status = N.classify(actual, goal);
+      const notable = N.isNotable(actual, goal);
       const pct = goal && goal.zoneMin != null ? Math.min(100, (actual / goal.zoneMin) * 100) : 0;
 
       const targetText =
@@ -715,7 +716,7 @@ window.PT = window.PT || {};
           : `${actual} ${n.unit} (kein Ziel gesetzt)`;
 
       row.innerHTML = `
-        ${renderNutrientRing(pct, status)}
+        ${renderNutrientRing(pct, status, notable)}
         <div class="nutrient-info">
           <div class="nutrient-label">${n.label}</div>
           <div class="nutrient-value">${targetText}</div>
@@ -725,14 +726,20 @@ window.PT = window.PT || {};
     });
   }
 
-  function renderNutrientRing(pct, status) {
+  function renderNutrientRing(pct, status, notable) {
     const circumference = 125.6;
     const clamped = Math.max(0, Math.min(100, pct));
     const offset = circumference * (1 - clamped / 100);
-    return `<svg width="48" height="48" viewBox="0 0 48 48" class="nutrient-ring">
-      <circle cx="24" cy="24" r="20" fill="none" stroke="var(--ring-track)" stroke-width="5"/>
-      <circle cx="24" cy="24" r="20" fill="none" stroke="var(--ring-${status})" stroke-width="5" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}" stroke-linecap="round" transform="rotate(-90 24 24)"/>
-    </svg>`;
+    const badge = notable
+      ? `<span class="nutrient-ring-notice" title="Deutlich über dem Zielwert – schau, ob das für dich okay ist.">!</span>`
+      : '';
+    return `<span class="nutrient-ring-wrap">
+      <svg width="48" height="48" viewBox="0 0 48 48" class="nutrient-ring">
+        <circle cx="24" cy="24" r="20" fill="none" stroke="var(--ring-track)" stroke-width="5"/>
+        <circle cx="24" cy="24" r="20" fill="none" stroke="var(--ring-${status})" stroke-width="5" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}" stroke-linecap="round" transform="rotate(-90 24 24)"/>
+      </svg>
+      ${badge}
+    </span>`;
   }
 
   // Tagebuch

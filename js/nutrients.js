@@ -51,14 +51,26 @@ window.PT = window.PT || {};
     };
   }
 
-  // Klassifiziert einen Ist-Wert relativ zum Ziel: 'under' | 'good' | 'over' | 'warn' | 'unknown'
+  // Klassifiziert einen Ist-Wert relativ zum Ziel: 'under' | 'good' | 'warn' | 'unknown'
+  // 'warn' ist eine echte Gefahrengrenze (z. B. Jod, warnAbove). Ein reines
+  // "deutlich über dem Zielwert" ist dagegen kein Warnstatus, sondern nur ein
+  // Hinweis (siehe isNotable) - der Ring bleibt grün.
   function classify(actual, goal) {
     if (!goal || goal.zoneMin == null) return 'unknown';
     if (goal.warnAbove != null && actual > goal.warnAbove) return 'warn';
     if (actual < goal.zoneMin) return 'under';
-    if (goal.zoneMax != null && actual > goal.zoneMax) return 'over';
     return 'good';
   }
 
-  ns.nutrients = { NUTRIENTS, activeGoalSet, weightForDate, resolveGoal, classify };
+  // Deutlich über dem Zielwert, aber (noch) keine echte Gefahrengrenze -
+  // z. B. Cholin bei 150%+ des Mindestwerts, oder DHA über dem definierten
+  // Zielbereich (zoneMax). Löst nur einen dezenten Hinweis aus, keine Warnfarbe.
+  function isNotable(actual, goal) {
+    if (!goal || goal.zoneMin == null) return false;
+    if (goal.warnAbove != null && actual > goal.warnAbove) return false;
+    if (goal.zoneMax != null) return actual > goal.zoneMax;
+    return actual > goal.zoneMin * 1.5;
+  }
+
+  ns.nutrients = { NUTRIENTS, activeGoalSet, weightForDate, resolveGoal, classify, isNotable };
 })(window.PT);

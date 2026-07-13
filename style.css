@@ -18,8 +18,8 @@
   --ring-good: #5f9e73;
   --ring-under: #b06a3e;
   --ring-warn: #d9645c;
-  --ring-over: #b3acc4;
   --ring-unknown: #e7e1f4;
+  --notice: #e0993e;
   --shadow: 0 6px 22px rgba(43, 39, 64, 0.07);
   --shadow-soft: 0 2px 10px rgba(43, 39, 64, 0.05);
   --font-head: 'Fraunces', ui-serif, Georgia, serif;
@@ -394,6 +394,25 @@ button { cursor: pointer; font-family: inherit; }
 }
 .nutrient-row:last-child { margin-bottom: 0; }
 .nutrient-ring { flex-shrink: 0; }
+.nutrient-ring-wrap { position: relative; flex-shrink: 0; display: inline-flex; }
+.nutrient-ring-notice {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--notice);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(43, 39, 64, 0.25);
+  cursor: default;
+}
 .nutrient-info { flex: 1; min-width: 0; }
 .nutrient-label { font-size: 0.9rem; font-weight: 600; margin-bottom: 2px; }
 .nutrient-value { font-size: 0.8rem; color: var(--muted); }
