@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 
@@ -55,12 +55,6 @@
   </section>
 
   <section class="card">
-    <h2>Häufige Mahlzeiten</h2>
-    <p class="hint">Ein Klick trägt alle Zutaten auf einmal für diesen Tag ein.</p>
-    <ul id="presetList" class="item-list"></ul>
-  </section>
-
-  <section class="card">
     <h2>Was hast du gegessen?</h2>
     <label>Lebensmittel
       <input list="foodList" id="foodInput" placeholder="z. B. Lachs" autocomplete="off">
@@ -87,9 +81,34 @@
   </section>
 
   <section class="card">
+    <h2>Häufige Mahlzeiten</h2>
+    <p class="hint">Aufklappen zeigt die Zutaten. "Zu Mahlzeiten hinzufügen" trägt alles auf einmal für diesen Tag ein.</p>
+    <div id="presetAccordion"></div>
+    <button id="newPresetToggleBtn" class="btn-secondary">+ Neue häufige Mahlzeit anlegen</button>
+
+    <div id="presetBuilder" class="preset-builder" hidden>
+      <label>Name
+        <input type="text" id="presetNameInput" placeholder="z. B. Frühstück">
+      </label>
+      <label>Lebensmittel
+        <input list="foodList" id="presetFoodInput" placeholder="z. B. Lachs" autocomplete="off">
+      </label>
+      <label>Menge
+        <div class="amount-row">
+          <input type="number" id="presetAmountInput" min="0.1" step="0.1" placeholder="1">
+          <select id="presetUnitSelect"></select>
+        </div>
+      </label>
+      <button id="presetAddItemBtn" class="btn-secondary">+ Zur Vorauswahl hinzufügen</button>
+      <ul id="presetBuilderList" class="item-list"></ul>
+      <button id="presetSaveBtn" class="btn-primary">Vorauswahl speichern</button>
+      <button id="presetCancelBtn" class="btn-secondary">Abbrechen</button>
+    </div>
+  </section>
+
+  <section class="card">
     <h2>Mahlzeiten an diesem Tag</h2>
     <ul id="mealList" class="item-list"></ul>
-    <button id="savePresetBtn" class="btn-secondary">Als Vorauswahl speichern</button>
   </section>
 
   <section class="card">
@@ -204,12 +223,12 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="js/db.js?v=14"></script>
-<script src="js/foods.js?v=14"></script>
-<script src="js/nutrients.js?v=14"></script>
-<script src="js/pregnancy.js?v=14"></script>
-<script src="js/backup.js?v=14"></script>
-<script src="js/sync.js?v=14"></script>
-<script src="js/app.js?v=14"></script>
+<script src="js/db.js?v=15"></script>
+<script src="js/foods.js?v=15"></script>
+<script src="js/nutrients.js?v=15"></script>
+<script src="js/pregnancy.js?v=15"></script>
+<script src="js/backup.js?v=15"></script>
+<script src="js/sync.js?v=15"></script>
+<script src="js/app.js?v=15"></script>
 </body>
 </html>

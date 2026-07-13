@@ -146,7 +146,11 @@ window.PT = window.PT || {};
     el('foodInput').addEventListener('input', populateUnitSelect);
     el('addMealBtn').addEventListener('click', addMeal);
     el('addSupplementBtn').addEventListener('click', addSupplement);
-    el('savePresetBtn').addEventListener('click', savePresetFromToday);
+    el('newPresetToggleBtn').addEventListener('click', togglePresetBuilder);
+    el('presetFoodInput').addEventListener('input', populatePresetUnitSelect);
+    el('presetAddItemBtn').addEventListener('click', addItemToPresetBuilder);
+    el('presetSaveBtn').addEventListener('click', savePresetFromBuilder);
+    el('presetCancelBtn').addEventListener('click', cancelPresetBuilder);
     el('saveDiaryBtn').addEventListener('click', saveDiary);
     el('saveWeightBtn').addEventListener('click', saveWeight);
     el('goalSetSelect').addEventListener('change', renderGoalFields);
@@ -395,28 +399,117 @@ window.PT = window.PT || {};
   }
 
   // Häufige Mahlzeiten: eine benannte Gruppe von Lebensmitteln, die man mit
-  // einem Klick komplett für den aktuellen Tag einträgt.
-  function savePresetFromToday() {
-    const todaysMeals = data.meals.filter((m) => m.date === currentDate);
-    if (todaysMeals.length === 0) {
-      alert('Für diesen Tag sind noch keine Mahlzeiten eingetragen.');
+  // einem Klick komplett für den aktuellen Tag einträgt. Zum Anlegen sammelt
+  // presetBuilderItems Zutaten, bevor sie gemeinsam benannt und gespeichert werden.
+  let presetBuilderItems = [];
+
+  function togglePresetBuilder() {
+    const builder = el('presetBuilder');
+    if (builder.hidden) {
+      builder.hidden = false;
+      populatePresetUnitSelect();
+    } else {
+      cancelPresetBuilder();
+    }
+  }
+
+  function populatePresetUnitSelect() {
+    const food = findFoodByName(el('presetFoodInput').value);
+    const sel = el('presetUnitSelect');
+    sel.innerHTML = '';
+    if (food && food.portions) {
+      food.portions.forEach((p, i) => {
+        const opt = document.createElement('option');
+        opt.value = 'portion:' + i;
+        opt.textContent = `${p.label} (${p.grams} g)`;
+        sel.appendChild(opt);
+      });
+    }
+    const gramOpt = document.createElement('option');
+    gramOpt.value = 'g';
+    gramOpt.textContent = 'Gramm';
+    sel.appendChild(gramOpt);
+  }
+
+  function addItemToPresetBuilder() {
+    const name = el('presetFoodInput').value.trim();
+    const amount = parseFloat(el('presetAmountInput').value);
+    if (!name || !amount || amount <= 0) {
+      alert('Bitte Lebensmittel und Menge angeben.');
       return;
     }
-    const name = prompt('Wie soll diese Vorauswahl heißen?', 'Frühstück');
-    if (!name) return;
-    data.presets.push({
-      id: db.uid('preset'),
-      name,
-      items: todaysMeals.map((m) => ({
-        foodId: m.foodId,
-        grams: m.grams,
-        amount: m.amount,
-        unitLabel: m.unitLabel
-      }))
+    const food = findFoodByName(name);
+    if (!food) {
+      alert('Dieses Lebensmittel kenne ich noch nicht. Bitte aus der Liste auswählen.');
+      return;
+    }
+    const unitValue = el('presetUnitSelect').value;
+    let grams, unitLabel;
+    if (unitValue.startsWith('portion:')) {
+      const portion = food.portions[parseInt(unitValue.split(':')[1], 10)];
+      grams = amount * portion.grams;
+      unitLabel = portion.label;
+    } else {
+      grams = amount;
+      unitLabel = 'g';
+    }
+    presetBuilderItems.push({ foodId: food.id, grams, amount, unitLabel });
+    el('presetFoodInput').value = '';
+    el('presetAmountInput').value = '';
+    populatePresetUnitSelect();
+    renderPresetBuilderList();
+  }
+
+  function renderPresetBuilderList() {
+    const list = el('presetBuilderList');
+    list.innerHTML = '';
+    if (presetBuilderItems.length === 0) {
+      list.innerHTML = '<li class="empty">Noch keine Zutaten hinzugefügt.</li>';
+      return;
+    }
+    presetBuilderItems.forEach((item, i) => {
+      const food = foods.FOOD_DB.find((f) => f.id === item.foodId);
+      const li = document.createElement('li');
+      const span = document.createElement('span');
+      span.textContent = `${food ? food.name : '?'} – ${formatMealAmount(item)}`;
+      const del = document.createElement('button');
+      del.textContent = '✕';
+      del.className = 'del-btn';
+      del.setAttribute('aria-label', 'Zutat entfernen');
+      del.addEventListener('click', () => {
+        presetBuilderItems.splice(i, 1);
+        renderPresetBuilderList();
+      });
+      li.appendChild(span);
+      li.appendChild(del);
+      list.appendChild(li);
     });
+  }
+
+  function savePresetFromBuilder() {
+    const name = el('presetNameInput').value.trim();
+    if (!name) {
+      alert('Bitte einen Namen für die Vorauswahl eingeben.');
+      return;
+    }
+    if (presetBuilderItems.length === 0) {
+      alert('Bitte mindestens ein Lebensmittel hinzufügen.');
+      return;
+    }
+    data.presets.push({ id: db.uid('preset'), name, items: presetBuilderItems.slice() });
     db.save(data);
-    renderPresetList();
+    cancelPresetBuilder();
+    renderPresetAccordion();
     alert('Vorauswahl gespeichert.');
+  }
+
+  function cancelPresetBuilder() {
+    presetBuilderItems = [];
+    el('presetNameInput').value = '';
+    el('presetFoodInput').value = '';
+    el('presetAmountInput').value = '';
+    el('presetBuilder').hidden = true;
+    renderPresetBuilderList();
   }
 
   function applyPreset(presetId) {
@@ -441,36 +534,70 @@ window.PT = window.PT || {};
     if (!confirm('Diese Vorauswahl wirklich löschen?')) return;
     data.presets = data.presets.filter((p) => p.id !== id);
     db.save(data);
-    renderPresetList();
+    renderPresetAccordion();
   }
 
-  function renderPresetList() {
-    const list = el('presetList');
-    list.innerHTML = '';
+  // Zeigt jede Vorauswahl als aufklappbaren Eintrag: zu, mit Namen; auf,
+  // mit Zutatenliste und den Aktionen "hinzufügen" / "löschen".
+  function renderPresetAccordion() {
+    const container = el('presetAccordion');
+    container.innerHTML = '';
     if (data.presets.length === 0) {
-      list.innerHTML = '<li class="empty">Noch keine Vorauswahl gespeichert.</li>';
+      container.innerHTML = '<p class="hint">Noch keine Vorauswahl gespeichert.</p>';
       return;
     }
     data.presets.forEach((p) => {
-      const li = document.createElement('li');
-      const applyBtn = document.createElement('button');
-      applyBtn.className = 'preset-apply-btn';
-      applyBtn.textContent = `+ ${p.name}`;
-      applyBtn.addEventListener('click', () => applyPreset(p.id));
-      const del = document.createElement('button');
-      del.textContent = '✕';
-      del.className = 'del-btn';
-      del.setAttribute('aria-label', 'Vorauswahl löschen');
-      del.addEventListener('click', () => deletePreset(p.id));
-      li.appendChild(applyBtn);
-      li.appendChild(del);
-      list.appendChild(li);
+      const wrap = document.createElement('div');
+      wrap.className = 'preset-item';
+
+      const header = document.createElement('button');
+      header.type = 'button';
+      header.className = 'preset-header';
+      header.innerHTML = `<span>${p.name}</span><span class="preset-chevron">›</span>`;
+
+      const body = document.createElement('div');
+      body.className = 'preset-body';
+      body.hidden = true;
+
+      const ul = document.createElement('ul');
+      ul.className = 'item-list';
+      p.items.forEach((item) => {
+        const food = foods.FOOD_DB.find((f) => f.id === item.foodId);
+        const li = document.createElement('li');
+        const span = document.createElement('span');
+        span.textContent = `${food ? food.name : '?'} – ${formatMealAmount(item)}`;
+        li.appendChild(span);
+        ul.appendChild(li);
+      });
+
+      const addBtn = document.createElement('button');
+      addBtn.className = 'btn-primary';
+      addBtn.textContent = 'Zu Mahlzeiten hinzufügen';
+      addBtn.addEventListener('click', () => applyPreset(p.id));
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn-secondary';
+      delBtn.textContent = 'Vorauswahl löschen';
+      delBtn.addEventListener('click', () => deletePreset(p.id));
+
+      body.appendChild(ul);
+      body.appendChild(addBtn);
+      body.appendChild(delBtn);
+
+      header.addEventListener('click', () => {
+        body.hidden = !body.hidden;
+        header.classList.toggle('open', !body.hidden);
+      });
+
+      wrap.appendChild(header);
+      wrap.appendChild(body);
+      container.appendChild(wrap);
     });
   }
 
   function renderAll() {
     renderSswDashboard();
-    renderPresetList();
+    renderPresetAccordion();
     renderMealList();
     renderSupplementList();
     renderNutrientBars();

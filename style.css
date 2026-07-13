@@ -334,17 +334,47 @@ button { cursor: pointer; font-family: inherit; }
 .item-list li.empty { color: var(--muted-2); font-style: italic; }
 .item-list p { margin: 4px 0 0; color: var(--muted); }
 
-.preset-apply-btn {
-  flex: 1;
-  text-align: left;
+.preset-item {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.preset-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   background: var(--accent-soft);
   color: var(--accent-strong);
   border: none;
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-size: 0.9rem;
+  padding: 12px 14px;
+  font-size: 0.92rem;
   font-weight: 600;
   font-family: inherit;
+}
+
+.preset-chevron {
+  transition: transform 0.15s ease;
+}
+
+.preset-header.open .preset-chevron {
+  transform: rotate(90deg);
+}
+
+.preset-body {
+  padding: 4px 14px 14px;
+}
+
+.preset-body .item-list {
+  margin-bottom: 10px;
+}
+
+.preset-builder {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
 }
 
 .del-btn {
