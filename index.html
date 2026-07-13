@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bauchgefühl – Ernährung tracken. Schwangerschaft begleiten.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23EDE7FA'/%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%236d5dd3' stroke-width='1.6'/%3E%3Cpath d='M15.5 8.5L13 13L8.5 15.5L11 11L15.5 8.5Z' fill='%236d5dd3'/%3E%3Ccircle cx='12' cy='12' r='1' fill='%236d5dd3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+
+<div class="app-shell">
+
+<main id="view-today" class="view">
+  <section class="hero">
+    <div class="brand-row">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M15.5 8.5L13 13L8.5 15.5L11 11L15.5 8.5Z" fill="currentColor"/>
+          <circle cx="12" cy="12" r="1" fill="currentColor"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <span class="brand-name">Bauchgefühl<span class="brand-signature">by Svenja</span></span>
+        <span class="brand-tagline">Ernährung tracken. Schwangerschaft begleiten.</span>
+      </div>
+      <button id="prevWeek" class="week-btn" aria-label="Vorherige Woche">‹</button>
+      <button id="nextWeek" class="week-btn" aria-label="Nächste Woche">›</button>
+    </div>
+    <p class="ssw-number" id="sswNumber">SSW –</p>
+    <p class="month-label" id="monthLabel"></p>
+    <div class="day-strip" id="dayStrip"></div>
+  </section>
+
+  <section class="card overview-card">
+    <div class="overview-top">
+      <div class="overview-context">
+        <span id="dayContext" class="day-context">–</span>
+        <span id="dayContextSsw" class="ssw-chip"></span>
+      </div>
+      <button id="jumpTodayBtn" class="link-btn">Heute</button>
+    </div>
+    <div class="overview-ring" id="overviewRing"></div>
+    <p class="overview-label" id="overviewLabel"></p>
+  </section>
+
+  <section class="card week-info-card" id="weekInfoCard">
+    <h2>Diese Woche</h2>
+    <p class="week-size" id="sswSize" hidden></p>
+    <p class="week-body" id="sswBody">Trag dein geschätztes Eisprungdatum in den Einstellungen ein, um hier deine Schwangerschaftswoche und Infos dazu zu sehen.</p>
+  </section>
+
+  <section class="card">
+    <h2>Was hast du gegessen?</h2>
+    <label>Lebensmittel
+      <input list="foodList" id="foodInput" placeholder="z. B. Lachs" autocomplete="off">
+      <datalist id="foodList"></datalist>
+    </label>
+    <label>Menge
+      <div class="amount-row">
+        <input type="number" id="amountInput" min="0.1" step="0.1" placeholder="1">
+        <select id="unitSelect"></select>
+      </div>
+    </label>
+    <button id="addMealBtn" class="btn-primary">Hinzufügen</button>
+  </section>
+
+  <section class="card">
+    <h2>Nahrungsergänzungsmittel</h2>
+    <label>Nährstoff
+      <select id="supplementNutrientSelect"></select>
+    </label>
+    <label>Dosis
+      <input type="number" id="supplementAmountInput" min="0.1" step="0.1" placeholder="z. B. 400">
+    </label>
+    <button id="addSupplementBtn" class="btn-primary">Hinzufügen</button>
+  </section>
+
+  <section class="card">
+    <h2>Mahlzeiten an diesem Tag</h2>
+    <ul id="mealList" class="item-list"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Nahrungsergänzung an diesem Tag</h2>
+    <ul id="supplementList" class="item-list"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Nährstoffe im Detail</h2>
+    <div id="nutrientBars"></div>
+  </section>
+
+  <section class="card">
+    <h2>Makronährstoffe</h2>
+    <div id="macroSummary" class="macro-row"></div>
+  </section>
+</main>
+
+<main id="view-diary" class="view hidden">
+  <section class="page-head">
+    <h1>Tagebuch</h1>
+  </section>
+  <section class="card">
+    <label>Eintrag
+      <textarea id="diaryText" rows="4" placeholder="Wie geht es dir heute?"></textarea>
+    </label>
+    <label>Stimmung
+      <select id="diaryMood">
+        <option value="">–</option>
+        <option value="super">😄 Super</option>
+        <option value="gut">🙂 Gut</option>
+        <option value="mittel">😐 Mittel</option>
+        <option value="muede">😴 Müde</option>
+        <option value="schlecht">😞 Nicht gut</option>
+      </select>
+    </label>
+    <button id="saveDiaryBtn" class="btn-primary">Speichern</button>
+  </section>
+  <section class="card">
+    <h2>Frühere Einträge</h2>
+    <ul id="diaryHistory" class="item-list"></ul>
+  </section>
+</main>
+
+<main id="view-settings" class="view hidden">
+  <section class="page-head">
+    <h1>Einstellungen</h1>
+  </section>
+  <section class="card">
+    <h2>Schwangerschaftswoche</h2>
+    <p class="hint">Geschätztes Eisprungdatum, um deine SSW zu berechnen. Der Eisprung selbst zählt dabei als SSW 2+0 (wie im Mutterpass üblich). Änderst du das Datum später, verschiebt sich nur die Anzeige – bisherige Mahlzeiten und Tagebucheinträge bleiben unverändert an ihrem echten Kalendertag.</p>
+    <label>Geschätzter Eisprung
+      <input type="date" id="ovulationInput">
+    </label>
+    <button id="saveOvulationBtn" class="btn-primary">Speichern</button>
+  </section>
+
+  <section class="card">
+    <h2>Gewicht</h2>
+    <p class="hint">Wird gebraucht, um dein Protein-Ziel zu berechnen (g pro kg Körpergewicht).</p>
+    <label>Aktuelles Gewicht (kg)
+      <input type="number" id="weightInput" step="0.1" min="30">
+    </label>
+    <button id="saveWeightBtn" class="btn-primary">Speichern</button>
+  </section>
+
+  <section class="card">
+    <h2>Tagesziele</h2>
+    <label>Ziel-Set
+      <select id="goalSetSelect"></select>
+    </label>
+    <div id="goalFields"></div>
+    <button id="newGoalSetBtn" class="btn-secondary">Neues Ziel-Set (z. B. nächstes Trimester)</button>
+  </section>
+
+  <section class="card">
+    <h2>Cloud-Synchronisierung</h2>
+    <p class="hint">Optional: Trage auf beiden Geräten (z. B. Handy und PC) denselben Sync-Code ein, damit Einträge automatisch abgeglichen werden. Ohne Code bleibt alles rein lokal auf diesem Gerät.</p>
+    <label>Sync-Code
+      <input type="text" id="syncCodeInput" placeholder="z. B. ein selbst ausgedachtes Wort" autocomplete="off">
+    </label>
+    <button id="saveSyncCodeBtn" class="btn-primary">Verbinden</button>
+    <button id="clearSyncCodeBtn" class="btn-secondary">Trennen (nur lokal)</button>
+    <p id="syncStatus" class="hint"></p>
+  </section>
+
+  <section class="card">
+    <h2>Datensicherung</h2>
+    <p class="hint">Alle Daten liegen nur auf diesem Gerät im Browser. Mit diesen Knöpfen kannst du sie als Datei sichern oder wiederherstellen.</p>
+    <button id="exportBtn" class="btn-secondary">Daten exportieren</button>
+    <label class="file-label">Daten importieren
+      <input type="file" id="importFile" accept="application/json">
+    </label>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button data-view="today" class="nav-btn active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>
+    <span>Heute</span>
+  </button>
+  <button data-view="diary" class="nav-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5a1 1 0 011-1h13a1 1 0 011 1v15a1 1 0 01-1 1H5a1 1 0 01-1-1z"/><path d="M8 4v16M8 8h8M8 12h8"/></svg>
+    <span>Tagebuch</span>
+  </button>
+  <button data-view="settings" class="nav-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+    <span>Einstellungen</span>
+  </button>
+</nav>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="js/db.js?v=6"></script>
+<script src="js/foods.js?v=6"></script>
+<script src="js/nutrients.js?v=6"></script>
+<script src="js/pregnancy.js?v=6"></script>
+<script src="js/backup.js?v=6"></script>
+<script src="js/sync.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
+</body>
+</html>
