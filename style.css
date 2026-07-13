@@ -334,6 +334,19 @@ button { cursor: pointer; font-family: inherit; }
 .item-list li.empty { color: var(--muted-2); font-style: italic; }
 .item-list p { margin: 4px 0 0; color: var(--muted); }
 
+.preset-apply-btn {
+  flex: 1;
+  text-align: left;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border: none;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+}
+
 .del-btn {
   background: none;
   border: none;

@@ -6,6 +6,21 @@ window.PT = window.PT || {};
   const STORAGE_KEY = 'pt_data_v1';
   const SCHEMA_VERSION = 1;
 
+  // Svenjas übliches Frühstück, als Vorauswahl vorbelegt - kann jederzeit
+  // gelöscht/geändert werden, ist nur ein Startpunkt.
+  const DEFAULT_BREAKFAST_PRESET = {
+    id: 'preset-fruehstueck',
+    name: 'Frühstück',
+    items: [
+      { foodId: 'sojajoghurt', grams: 130, amount: 130, unitLabel: 'g' },
+      { foodId: 'apfel', grams: 150, amount: 1, unitLabel: 'Stück' },
+      { foodId: 'weizenkleie', grams: 10, amount: 10, unitLabel: 'g' },
+      { foodId: 'weizenkeime', grams: 15, amount: 15, unitLabel: 'g' },
+      { foodId: 'sonnenblumenkerne', grams: 10, amount: 10, unitLabel: 'g' },
+      { foodId: 'leinsamen', grams: 10, amount: 10, unitLabel: 'g' }
+    ]
+  };
+
   function todayISO() {
     const d = new Date();
     const offset = d.getTimezoneOffset() * 60000;
@@ -36,6 +51,7 @@ window.PT = window.PT || {};
       meals: [],
       diary: [],
       supplements: [],
+      presets: [DEFAULT_BREAKFAST_PRESET],
       // Nur eine grobe Schätzung, jederzeit in den Einstellungen änderbar.
       // Ändert sie sich (z. B. nach der ersten Untersuchung beim Frauenarzt),
       // verschiebt sich nur die angezeigte SSW - Mahlzeiten/Tagebuch hängen
@@ -57,6 +73,11 @@ window.PT = window.PT || {};
     if (!data.meals) data.meals = [];
     if (!data.diary) data.diary = [];
     if (!data.supplements) data.supplements = [];
+    // Bestehende Geräte ohne dieses Feld bekommen die Frühstücks-Vorauswahl
+    // einmalig dazu. Ist das Feld schon da (auch als leeres Array, weil
+    // bewusst alles gelöscht wurde), wird es nicht angefasst.
+    if (data.presets === undefined) data.presets = [DEFAULT_BREAKFAST_PRESET];
+    if (!Array.isArray(data.presets)) data.presets = [];
     if (data.ovulationDate === undefined) data.ovulationDate = null;
     if (data.updatedAt === undefined) data.updatedAt = null;
     // Neuer Nährstoff Folsäure: bestehenden Ziel-Sätzen ergänzen, ohne

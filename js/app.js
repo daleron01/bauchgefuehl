@@ -146,6 +146,7 @@ window.PT = window.PT || {};
     el('foodInput').addEventListener('input', populateUnitSelect);
     el('addMealBtn').addEventListener('click', addMeal);
     el('addSupplementBtn').addEventListener('click', addSupplement);
+    el('savePresetBtn').addEventListener('click', savePresetFromToday);
     el('saveDiaryBtn').addEventListener('click', saveDiary);
     el('saveWeightBtn').addEventListener('click', saveWeight);
     el('goalSetSelect').addEventListener('change', renderGoalFields);
@@ -393,8 +394,83 @@ window.PT = window.PT || {};
     renderAll();
   }
 
+  // Häufige Mahlzeiten: eine benannte Gruppe von Lebensmitteln, die man mit
+  // einem Klick komplett für den aktuellen Tag einträgt.
+  function savePresetFromToday() {
+    const todaysMeals = data.meals.filter((m) => m.date === currentDate);
+    if (todaysMeals.length === 0) {
+      alert('Für diesen Tag sind noch keine Mahlzeiten eingetragen.');
+      return;
+    }
+    const name = prompt('Wie soll diese Vorauswahl heißen?', 'Frühstück');
+    if (!name) return;
+    data.presets.push({
+      id: db.uid('preset'),
+      name,
+      items: todaysMeals.map((m) => ({
+        foodId: m.foodId,
+        grams: m.grams,
+        amount: m.amount,
+        unitLabel: m.unitLabel
+      }))
+    });
+    db.save(data);
+    renderPresetList();
+    alert('Vorauswahl gespeichert.');
+  }
+
+  function applyPreset(presetId) {
+    const preset = data.presets.find((p) => p.id === presetId);
+    if (!preset) return;
+    preset.items.forEach((item) => {
+      data.meals.push({
+        id: db.uid('meal'),
+        date: currentDate,
+        foodId: item.foodId,
+        grams: item.grams,
+        amount: item.amount,
+        unitLabel: item.unitLabel,
+        createdAt: new Date().toISOString()
+      });
+    });
+    db.save(data);
+    renderAll();
+  }
+
+  function deletePreset(id) {
+    if (!confirm('Diese Vorauswahl wirklich löschen?')) return;
+    data.presets = data.presets.filter((p) => p.id !== id);
+    db.save(data);
+    renderPresetList();
+  }
+
+  function renderPresetList() {
+    const list = el('presetList');
+    list.innerHTML = '';
+    if (data.presets.length === 0) {
+      list.innerHTML = '<li class="empty">Noch keine Vorauswahl gespeichert.</li>';
+      return;
+    }
+    data.presets.forEach((p) => {
+      const li = document.createElement('li');
+      const applyBtn = document.createElement('button');
+      applyBtn.className = 'preset-apply-btn';
+      applyBtn.textContent = `+ ${p.name}`;
+      applyBtn.addEventListener('click', () => applyPreset(p.id));
+      const del = document.createElement('button');
+      del.textContent = '✕';
+      del.className = 'del-btn';
+      del.setAttribute('aria-label', 'Vorauswahl löschen');
+      del.addEventListener('click', () => deletePreset(p.id));
+      li.appendChild(applyBtn);
+      li.appendChild(del);
+      list.appendChild(li);
+    });
+  }
+
   function renderAll() {
     renderSswDashboard();
+    renderPresetList();
     renderMealList();
     renderSupplementList();
     renderNutrientBars();
