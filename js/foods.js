@@ -117,7 +117,8 @@ window.PT = window.PT || {};
     { id: 'sojamedaillons', name: 'Sojamedaillons', cholin: 20, folsaeure: 30, protein: 20, dha: 0, jod: 0.5, eisen: 2, b12: 0, magnesium: 60, kcal: 180, carbs: 8, fett: 5, portions: [{ label: 'Stück', grams: 60 }] },
     { id: 'seitan', name: 'Seitan', cholin: 10, folsaeure: 14.9, protein: 28.4, dha: 0, jod: 10, eisen: 1.7, b12: 0, magnesium: 25.3, kcal: 199, carbs: 4, fett: 7.2, portions: [{ label: 'Portion', grams: 100 }] },
     { id: 'sojamilch', name: 'Sojamilch (angereichert)', cholin: 24, folsaeure: 10.1, protein: 3.2, dha: 0, jod: 0.7, eisen: 0.4, b12: 0.38, magnesium: 16.4, kcal: 30, carbs: 0.4, fett: 1.3, portions: [{ label: 'Glas', grams: 200 }] },
-    { id: 'hafermilch', name: 'Hafermilch (angereichert)', cholin: 10, folsaeure: 0.7, protein: 0.7, dha: 0, jod: 22.5, eisen: 0.1, b12: 0.85, magnesium: 3.7, kcal: 29, carbs: 4, fett: 1, portions: [{ label: 'Glas', grams: 200 }] }
+    { id: 'hafermilch', name: 'Hafermilch (angereichert)', cholin: 10, folsaeure: 0.7, protein: 0.7, dha: 0, jod: 22.5, eisen: 0.1, b12: 0.85, magnesium: 3.7, kcal: 29, carbs: 4, fett: 1, portions: [{ label: 'Glas', grams: 200 }] },
+    { id: 'sojajoghurt', name: 'Sojajoghurt (angereichert)', cholin: 20, folsaeure: 50.1, protein: 4.2, dha: 0, jod: 0, eisen: 0.4, b12: 0.38, magnesium: 19, kcal: 44, carbs: 0.3, fett: 2.7, portions: [{ label: 'Becher', grams: 150 }] }
   ];
 
   ns.foods = { FOOD_DB };
