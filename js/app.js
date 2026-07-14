@@ -595,9 +595,92 @@ window.PT = window.PT || {};
     });
   }
 
+  function applySupplementPreset(presetId) {
+    const preset = data.supplementPresets.find((p) => p.id === presetId);
+    if (!preset) return;
+    preset.items.forEach((item) => {
+      data.supplements.push({
+        id: db.uid('supplement'),
+        date: currentDate,
+        nutrientKey: item.nutrientKey,
+        amount: item.amount,
+        createdAt: new Date().toISOString()
+      });
+    });
+    db.save(data);
+    renderAll();
+  }
+
+  function deleteSupplementPreset(id) {
+    if (!confirm('Diese Vorauswahl wirklich löschen?')) return;
+    data.supplementPresets = data.supplementPresets.filter((p) => p.id !== id);
+    db.save(data);
+    renderSupplementPresetAccordion();
+  }
+
+  // Gleiches Aufklapp-Muster wie bei den Mahlzeiten-Vorauswahlen: zu, mit
+  // Namen; auf, mit den enthaltenen Nährstoffen und den Aktionen
+  // "hinzufügen" / "löschen".
+  function renderSupplementPresetAccordion() {
+    const container = el('supplementPresetAccordion');
+    container.innerHTML = '';
+    if (data.supplementPresets.length === 0) {
+      container.innerHTML = '<p class="hint">Noch keine Vorauswahl gespeichert.</p>';
+      return;
+    }
+    data.supplementPresets.forEach((p) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'preset-item';
+
+      const header = document.createElement('button');
+      header.type = 'button';
+      header.className = 'preset-header';
+      header.innerHTML = `<span>${p.name}</span><span class="preset-chevron">›</span>`;
+
+      const body = document.createElement('div');
+      body.className = 'preset-body';
+      body.hidden = true;
+
+      const ul = document.createElement('ul');
+      ul.className = 'item-list';
+      p.items.forEach((item) => {
+        const n = N.NUTRIENTS.find((x) => x.key === item.nutrientKey);
+        const li = document.createElement('li');
+        const span = document.createElement('span');
+        span.textContent = `${n ? n.label : item.nutrientKey} – ${formatNum(item.amount)} ${n ? n.unit : ''}`;
+        li.appendChild(span);
+        ul.appendChild(li);
+      });
+
+      const addBtn = document.createElement('button');
+      addBtn.className = 'btn-primary';
+      addBtn.textContent = 'Hinzufügen';
+      addBtn.addEventListener('click', () => applySupplementPreset(p.id));
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn-secondary';
+      delBtn.textContent = 'Vorauswahl löschen';
+      delBtn.addEventListener('click', () => deleteSupplementPreset(p.id));
+
+      body.appendChild(ul);
+      body.appendChild(addBtn);
+      body.appendChild(delBtn);
+
+      header.addEventListener('click', () => {
+        body.hidden = !body.hidden;
+        header.classList.toggle('open', !body.hidden);
+      });
+
+      wrap.appendChild(header);
+      wrap.appendChild(body);
+      container.appendChild(wrap);
+    });
+  }
+
   function renderAll() {
     renderSswDashboard();
     renderPresetAccordion();
+    renderSupplementPresetAccordion();
     renderMealList();
     renderSupplementList();
     renderNutrientBars();

@@ -21,6 +21,36 @@ window.PT = window.PT || {};
     ]
   };
 
+  // Svenjas regelmäßige Nahrungsergänzung, als Vorauswahl vorbelegt - kann
+  // jederzeit gelöscht/geändert werden, ist nur ein Startpunkt.
+  const DEFAULT_SUPPLEMENT_PRESETS = [
+    {
+      id: 'suppreset-cholin',
+      name: 'Cholin (1 Tablette)',
+      items: [{ nutrientKey: 'cholin', amount: 700 }]
+    },
+    {
+      id: 'suppreset-norsan',
+      name: 'Norsan Omega 3 (1 Tablette)',
+      items: [{ nutrientKey: 'dha', amount: 246 }]
+    },
+    {
+      id: 'suppreset-b12',
+      name: 'Nature Love Vitamin B12 (1 Tablette)',
+      items: [{ nutrientKey: 'b12', amount: 500 }]
+    },
+    {
+      id: 'suppreset-dm-schwangerschaft',
+      name: 'DM Schwangerschaftsvitamine (1 Tablette)',
+      items: [
+        { nutrientKey: 'eisen', amount: 15 },
+        { nutrientKey: 'jod', amount: 150 },
+        { nutrientKey: 'folsaeure', amount: 800 },
+        { nutrientKey: 'b12', amount: 3.5 }
+      ]
+    }
+  ];
+
   function todayISO() {
     const d = new Date();
     const offset = d.getTimezoneOffset() * 60000;
@@ -37,7 +67,7 @@ window.PT = window.PT || {};
           label: '1. Trimester',
           startDate: todayISO(),
           goals: {
-            cholin: { zoneMin: 450 },
+            cholin: { zoneMin: 1000 },
             folsaeure: { zoneMin: 550 },
             protein: { perKg: 1.22 },
             dha: { zoneMin: 500, zoneMax: 1000 },
@@ -52,6 +82,7 @@ window.PT = window.PT || {};
       diary: [],
       supplements: [],
       presets: [DEFAULT_BREAKFAST_PRESET],
+      supplementPresets: DEFAULT_SUPPLEMENT_PRESETS.slice(),
       // Nur eine grobe Schätzung, jederzeit in den Einstellungen änderbar.
       // Ändert sie sich (z. B. nach der ersten Untersuchung beim Frauenarzt),
       // verschiebt sich nur die angezeigte SSW - Mahlzeiten/Tagebuch hängen
@@ -78,6 +109,10 @@ window.PT = window.PT || {};
     // bewusst alles gelöscht wurde), wird es nicht angefasst.
     if (data.presets === undefined) data.presets = [DEFAULT_BREAKFAST_PRESET];
     if (!Array.isArray(data.presets)) data.presets = [];
+    // Bestehende Geräte ohne dieses Feld bekommen Svenjas übliche
+    // Nahrungsergänzung einmalig als Vorauswahl dazu.
+    if (data.supplementPresets === undefined) data.supplementPresets = DEFAULT_SUPPLEMENT_PRESETS.slice();
+    if (!Array.isArray(data.supplementPresets)) data.supplementPresets = [];
     if (data.ovulationDate === undefined) data.ovulationDate = null;
     if (data.updatedAt === undefined) data.updatedAt = null;
     // Neuer Nährstoff Folsäure: bestehenden Ziel-Sätzen ergänzen, ohne
@@ -85,6 +120,24 @@ window.PT = window.PT || {};
     data.goalSets.forEach((gs) => {
       if (!gs.goals.folsaeure) gs.goals.folsaeure = { zoneMin: 550 };
     });
+    // Cholin-Ziel auf 1000mg angehoben. "Tinte, kein Bleistift": bestehende
+    // Ziel-Sätze bleiben unangetastet (alte Tage messen weiter gegen 450mg),
+    // stattdessen kommt ab heute ein neuer Ziel-Satz mit dem neuen Wert dazu.
+    if (!data.migrations) data.migrations = {};
+    if (!data.migrations.cholin1000) {
+      const latest = data.goalSets[data.goalSets.length - 1];
+      if (latest) {
+        const newGoals = JSON.parse(JSON.stringify(latest.goals));
+        newGoals.cholin = { zoneMin: 1000 };
+        data.goalSets.push({
+          id: uid('goalset'),
+          label: latest.label,
+          startDate: todayISO(),
+          goals: newGoals
+        });
+      }
+      data.migrations.cholin1000 = true;
+    }
     return data;
   }
 
