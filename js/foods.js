@@ -27,6 +27,12 @@ window.PT = window.PT || {};
     // Milchprodukte
     { id: 'vollmilch', name: 'Vollmilch (3,5 %)', cholin: 14, folsaeure: 4.5, protein: 3.6, dha: 0, jod: 14, eisen: 0.02, b12: 0.4, magnesium: 11.2, kcal: 62, carbs: 4, fett: 3.5, portions: [{ label: 'Glas', grams: 200 }] },
     { id: 'joghurt', name: 'Joghurt natur', cholin: 15, folsaeure: 6.4, protein: 4, dha: 0, jod: 3.5, eisen: 0.02, b12: 0.2, magnesium: 11.2, kcal: 67, carbs: 4.1, fett: 3.5, portions: [{ label: 'Becher', grams: 150 }] },
+    // kcal/protein/fett/carbs von der Herstellerverpackung (Gläserne Molkerei);
+    // Folsäure/Jod/Eisen/B12/Magnesium vom nächstliegenden BLS-Eintrag
+    // (Joghurt aus entrahmter Milch, max. 0,5 % Fett), Cholin von USDA
+    // "Yogurt, plain, low fat, 12g protein/8oz" - kein exakter Produkt-Match,
+    // aber die realistisch nächste Quelle für diese Mikronährstoffe.
+    { id: 'joghurt_griechisch_fettarm', name: 'Joghurt griechischer Art, 0,2 % Fett (Gläserne Molkerei)', cholin: 15, folsaeure: 12, protein: 5.8, dha: 0, jod: 3.8, eisen: 0.055, b12: 0.43, magnesium: 14, kcal: 43, carbs: 4.4, fett: 0.2, portions: [{ label: 'Portion', grams: 150 }] },
     { id: 'quark', name: 'Speisequark (mager)', cholin: 18, folsaeure: 21.9, protein: 11.9, dha: 0, jod: 17, eisen: 0.04, b12: 0.6, magnesium: 11.6, kcal: 66, carbs: 3.7, fett: 0.2 },
     { id: 'gouda', name: 'Gouda (Käse)', cholin: 15, folsaeure: 43.6, protein: 22.5, dha: 0, jod: 11.8, eisen: 0.2, b12: 1.8, magnesium: 31.1, kcal: 379, carbs: 0, fett: 31.6, portions: [{ label: 'Scheibe', grams: 30 }] },
     { id: 'butter', name: 'Butter', cholin: 19, folsaeure: 0, protein: 0.6, dha: 0, jod: 7, eisen: 0.1, b12: 0, magnesium: 2, kcal: 747, carbs: 0.6, fett: 82.5, portions: [{ label: 'EL', grams: 10 }] },
