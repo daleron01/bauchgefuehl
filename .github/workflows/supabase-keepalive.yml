@@ -1,0 +1,24 @@
+name: Supabase Keep-Alive
+
+# Supabase pausiert Free-Tier-Projekte automatisch nach 7 Tagen ohne
+# API-Aktivität. Dieser Job ruft alle 3 Tage harmlos die bestehende
+# get_sync_data-Funktion mit einem Fantasie-Code auf (trifft nie einen
+# echten Sync-Code, verändert nichts) - zählt für Supabase aber als
+# echte Datenbank-Aktivität und verhindert so das automatische Pausieren.
+on:
+  schedule:
+    - cron: '0 6 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase RPC
+        run: |
+          curl -sS -X POST \
+            "https://rrbskvfxwjryxvrehemh.supabase.co/rest/v1/rpc/get_sync_data" \
+            -H "apikey: sb_publishable_CPt0fqMyvUg7IgoxYrRrUw_G8B6s2js" \
+            -H "Content-Type: application/json" \
+            -d '{"p_code": "__keepalive_ping_do_not_use__"}' \
+            -w "\nHTTP-Status: %{http_code}\n"
