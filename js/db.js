@@ -48,6 +48,24 @@ window.PT = window.PT || {};
         { nutrientKey: 'folsaeure', amount: 800 },
         { nutrientKey: 'b12', amount: 3.5 }
       ]
+    },
+    {
+      id: 'suppreset-natureLove-folsaeure',
+      name: 'Nature Love Folsäure (1 Tablette)',
+      items: [{ nutrientKey: 'folsaeure', amount: 400 }]
+    },
+    {
+      // Hey Mama Multivitamin enthält u. a. auch B1/B2/B3/B5/B6/B7/C/D/E,
+      // Selen, Zink und Calcium - die trackt die App aktuell nicht, daher
+      // fehlen sie hier bewusst (kein Datenverlust, nur nicht abgebildet).
+      id: 'suppreset-heymama-multivitamin',
+      name: 'Hey Mama Multivitamin (1 Kapsel)',
+      items: [
+        { nutrientKey: 'folsaeure', amount: 400 },
+        { nutrientKey: 'b12', amount: 4.5 },
+        { nutrientKey: 'eisen', amount: 11 },
+        { nutrientKey: 'jod', amount: 150 }
+      ]
     }
   ];
 
@@ -137,6 +155,18 @@ window.PT = window.PT || {};
         });
       }
       data.migrations.cholin1000 = true;
+    }
+    // Zwei neue Nahrungsergänzungs-Vorauswahlen (Nature Love Folsäure, Hey
+    // Mama Multivitamin) einmalig ergänzen - ohne bereits gelöschte/
+    // angepasste Presets der Bestandsgeräte anzufassen.
+    if (!data.migrations.supplementPresetsV2) {
+      ['suppreset-natureLove-folsaeure', 'suppreset-heymama-multivitamin'].forEach((id) => {
+        if (!data.supplementPresets.some((p) => p.id === id)) {
+          const preset = DEFAULT_SUPPLEMENT_PRESETS.find((p) => p.id === id);
+          if (preset) data.supplementPresets.push(preset);
+        }
+      });
+      data.migrations.supplementPresetsV2 = true;
     }
     return data;
   }

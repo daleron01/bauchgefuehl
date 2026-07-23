@@ -125,7 +125,17 @@ window.PT = window.PT || {};
     { id: 'sojamilch', name: 'Sojamilch (angereichert)', cholin: 24, folsaeure: 10.1, protein: 3.2, dha: 0, jod: 0.7, eisen: 0.4, b12: 0.38, magnesium: 16.4, kcal: 30, carbs: 0.4, fett: 1.3, portions: [{ label: 'Glas', grams: 200 }] },
     { id: 'hafermilch', name: 'Hafermilch (angereichert)', cholin: 10, folsaeure: 0.7, protein: 0.7, dha: 0, jod: 22.5, eisen: 0.1, b12: 0.85, magnesium: 3.7, kcal: 29, carbs: 4, fett: 1, portions: [{ label: 'Glas', grams: 200 }] },
     { id: 'sojajoghurt', name: 'Sojajoghurt (angereichert)', cholin: 20, folsaeure: 50.1, protein: 4.2, dha: 0, jod: 0, eisen: 0.4, b12: 0.38, magnesium: 19, kcal: 44, carbs: 0.3, fett: 2.7, portions: [{ label: 'Becher', grams: 130 }] },
-    { id: 'zartbitterschokolade', name: 'Zartbitterschokolade', cholin: 40, folsaeure: 15.5, protein: 6.6, dha: 0, jod: 4, eisen: 10.1, b12: 0, magnesium: 140, kcal: 534, carbs: 49.6, fett: 32.3, portions: [{ label: 'Riegel/Stück', grams: 10 }] }
+    { id: 'zartbitterschokolade', name: 'Zartbitterschokolade', cholin: 40, folsaeure: 15.5, protein: 6.6, dha: 0, jod: 4, eisen: 10.1, b12: 0, magnesium: 140, kcal: 534, carbs: 49.6, fett: 32.3, portions: [{ label: 'Riegel/Stück', grams: 10 }] },
+    // BLS "Kokoswasser (Fruchtwasser)". Jod dort ohne Messwert (kein
+    // relevanter Jodlieferant zu erwarten, daher 0 statt Schätzung); Cholin
+    // hat weder BLS noch USDA einen Eintrag für Kokoswasser - grobe,
+    // gekennzeichnete Schätzung.
+    { id: 'kokoswasser', name: 'Kokoswasser', cholin: 2, folsaeure: 0, protein: 0.25, dha: 0, jod: 0, eisen: 0.1, b12: 0, magnesium: 30, kcal: 10, carbs: 1.28, fett: 0.4, portions: [{ label: 'Glas', grams: 250 }] },
+    // Kein eigener BLS-Eintrag für Kakaonibs - Werte von "Kakaomasse"
+    // (S790000, ungesüßt, ungerieben, gleiche Zusammensetzung wie geröstete/
+    // gemahlene Nibs). Cholin von USDA "Baking chocolate, unsweetened,
+    // squares" - nächster Match zu purer, ungesüßter Kakaomasse.
+    { id: 'kakaonibs', name: 'Kakaonibs', cholin: 46, folsaeure: 19, protein: 9.6, dha: 0, jod: 2, eisen: 19.9, b12: 0.5, magnesium: 232, kcal: 672, carbs: 4.6, fett: 65.9, portions: [{ label: 'EL', grams: 10 }] }
   ];
 
   ns.foods = { FOOD_DB };
