@@ -131,11 +131,14 @@ window.PT = window.PT || {};
     // hat weder BLS noch USDA einen Eintrag für Kokoswasser - grobe,
     // gekennzeichnete Schätzung.
     { id: 'kokoswasser', name: 'Kokoswasser', cholin: 2, folsaeure: 0, protein: 0.25, dha: 0, jod: 0, eisen: 0.1, b12: 0, magnesium: 30, kcal: 10, carbs: 1.28, fett: 0.4, portions: [{ label: 'Glas', grams: 250 }] },
-    // Kein eigener BLS-Eintrag für Kakaonibs - Werte von "Kakaomasse"
-    // (S790000, ungesüßt, ungerieben, gleiche Zusammensetzung wie geröstete/
-    // gemahlene Nibs). Cholin von USDA "Baking chocolate, unsweetened,
-    // squares" - nächster Match zu purer, ungesüßter Kakaomasse.
-    { id: 'kakaonibs', name: 'Kakaonibs', cholin: 46, folsaeure: 19, protein: 9.6, dha: 0, jod: 2, eisen: 19.9, b12: 0.5, magnesium: 232, kcal: 672, carbs: 4.6, fett: 65.9, portions: [{ label: 'EL', grams: 10 }] }
+    // Kakaonibs: kcal/Fett/Kohlenhydrate/Protein/Magnesium/Eisen von der
+    // Herstellerverpackung (Clasen Organic Foods, Bio-Kakaonibs). Folsäure/
+    // Jod/B12 hat der Hersteller nicht angegeben - dafür weiter der
+    // nächstliegende BLS-Eintrag "Kakaomasse" (S790000, ungesüßt, gleiche
+    // Zusammensetzung wie geröstete/gemahlene Nibs). Cholin von USDA
+    // "Baking chocolate, unsweetened, squares" - nächster Match zu purer,
+    // ungesüßter Kakaomasse.
+    { id: 'kakaonibs', name: 'Kakaonibs (Clasen Organic Foods)', cholin: 46, folsaeure: 19, protein: 13.5, dha: 0, jod: 2, eisen: 2.6, b12: 0.5, magnesium: 281, kcal: 584, carbs: 5.7, fett: 51.4, portions: [{ label: 'Portion', grams: 25 }] }
   ];
 
   ns.foods = { FOOD_DB };
