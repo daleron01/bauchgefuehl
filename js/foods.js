@@ -110,6 +110,12 @@ window.PT = window.PT || {};
     { id: 'kuerbiskerne', name: 'Kürbiskerne', cholin: 63, folsaeure: 58, protein: 30, dha: 0, jod: 0, eisen: 8.8, b12: 0, magnesium: 262, kcal: 559, carbs: 11, fett: 49, portions: [{ label: 'EL', grams: 10 }] },
     { id: 'chiasamen', name: 'Chiasamen', cholin: 10, folsaeure: 49, protein: 17, dha: 0, jod: 0, eisen: 7.7, b12: 0, magnesium: 335, kcal: 486, carbs: 42, fett: 31, portions: [{ label: 'EL', grams: 12 }] },
     { id: 'leinsamen', name: 'Leinsamen', cholin: 79, folsaeure: 87, protein: 18, dha: 0, jod: 0, eisen: 5.7, b12: 0, magnesium: 392, kcal: 534, carbs: 29, fett: 42, portions: [{ label: 'EL', grams: 10 }] },
+    // BLS "Sesam" (H420100, ohne weitere Kennzeichnung - entspricht der
+    // ungeschälten/naturbelassenen Standardware). Jod dort ohne Messwert
+    // (kein relevanter Jodlieferant zu erwarten, daher 0 statt Schätzung).
+    // Cholin von USDA "Seeds, sesame seed kernels, dried (decorticated)" -
+    // das ist die geschälte Variante, da kein Match für ungeschält existiert.
+    { id: 'sesam_ungeschaelt', name: 'Sesam (ungeschält)', cholin: 26, folsaeure: 119, protein: 20.9, dha: 0, jod: 0, eisen: 10, b12: 0, magnesium: 347, kcal: 565, carbs: 1.4, fett: 50.4, portions: [{ label: 'EL', grams: 10 }] },
 
     // Fette, Aufstriche
     { id: 'olivenoel', name: 'Olivenöl', cholin: 0, folsaeure: 0, protein: 0, dha: 0, jod: 0, eisen: 0.6, b12: 0, magnesium: 0, kcal: 884, carbs: 0, fett: 100, portions: [{ label: 'EL', grams: 10 }] },
