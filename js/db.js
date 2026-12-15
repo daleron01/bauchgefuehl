@@ -66,6 +66,25 @@ window.PT = window.PT || {};
         { nutrientKey: 'eisen', amount: 11 },
         { nutrientKey: 'jod', amount: 150 }
       ]
+    },
+    {
+      // Werte vom Etikett (Produktseite nature-love.de, Stand 12/2026), je
+      // 1 Kapsel = Tagesdosis. Selen, L-Tyrosin, B1/B2/B3/B5/B6/B7 und D3
+      // trackt die App nicht.
+      id: 'suppreset-natureLove-jod',
+      name: 'Nature Love Jod Komplex (1 Kapsel)',
+      items: [
+        { nutrientKey: 'jod', amount: 150 },
+        { nutrientKey: 'folsaeure', amount: 68.8 },
+        { nutrientKey: 'b12', amount: 0.72 }
+      ]
+    },
+    {
+      // Etikett: 400 mg elementares Magnesium je Tagesdosis (2 Kapseln),
+      // Einnahme 2x täglich 1 Kapsel - daher pro Kapsel 200 mg.
+      id: 'suppreset-natureLove-magnesium',
+      name: 'Nature Love Magnesium Komplex (1 Kapsel)',
+      items: [{ nutrientKey: 'magnesium', amount: 200 }]
     }
   ];
 
@@ -114,7 +133,7 @@ window.PT = window.PT || {};
       // Frische Daten haben schon den aktuellen Stand - die Migrationen für
       // Bestandsgeräte dürfen hier nicht nochmal laufen (sonst z. B. doppeltes
       // Ziel-Set durch die Cholin-Migration).
-      migrations: { cholin1000: true, supplementPresetsV2: true },
+      migrations: { cholin1000: true, supplementPresetsV2: true, supplementPresetsV3: true },
       // Absichtlich kein Zeitstempel: "noch nie etwas eingetragen" muss beim
       // Sync-Vergleich immer als das Älteste gelten, sonst würde ein frisches,
       // leeres Gerät echte Einträge vom anderen Gerät überschreiben.
@@ -206,6 +225,16 @@ window.PT = window.PT || {};
         }
       });
       data.migrations.supplementPresetsV2 = true;
+    }
+    // Nature Love Jod Komplex und Magnesium Komplex (12/2026).
+    if (!data.migrations.supplementPresetsV3) {
+      ['suppreset-natureLove-jod', 'suppreset-natureLove-magnesium'].forEach((id) => {
+        if (!data.supplementPresets.some((p) => p.id === id)) {
+          const preset = DEFAULT_SUPPLEMENT_PRESETS.find((p) => p.id === id);
+          if (preset) data.supplementPresets.push(preset);
+        }
+      });
+      data.migrations.supplementPresetsV3 = true;
     }
     return data;
   }
