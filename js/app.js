@@ -993,8 +993,8 @@ window.PT = window.PT || {};
   }
 
   function resetAllData() {
-    if (!confirm('Wirklich ALLE Daten auf diesem Gerät löschen und neu starten? Das lässt sich nicht rückgängig machen (außer mit einem vorher exportierten Backup).')) return;
-    data = db.reset();
+    if (!confirm('Wirklich alle Einträge löschen und neu starten? Mahlzeiten, Nahrungsergänzung, Tagebuch, Gewicht und Eisprungdatum werden gelöscht. Ziele und Vorauswahlen bleiben. Das lässt sich nicht rückgängig machen (außer mit einem vorher exportierten Backup).')) return;
+    data = db.reset(data);
     currentDate = db.todayISO();
     el('ovulationInput').value = '';
     el('weightInput').value = '';

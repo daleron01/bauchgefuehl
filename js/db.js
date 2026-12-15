@@ -117,12 +117,28 @@ window.PT = window.PT || {};
     };
   }
 
-  // Bewusster Neustart (z. B. neue Schwangerschaft): alle Einträge weg,
-  // zurück auf die Startwerte. Wird normal mit Zeitstempel gespeichert, damit
-  // der Neustart per Sync auch auf dem anderen Gerät ankommt. Der Sync-Code
-  // liegt separat und bleibt erhalten.
-  function reset() {
+  // Bewusster Neustart (z. B. neue Schwangerschaft): alle Einträge weg
+  // (Mahlzeiten, Nahrungsergänzung, Tagebuch, Gewicht, Eisprung). Erhalten
+  // bleiben die Tagesziele (aktuelle Werte, als ein Ziel-Satz ab heute) und
+  // alle Vorauswahlen. Wird normal mit Zeitstempel gespeichert, damit der
+  // Neustart per Sync auch auf dem anderen Gerät ankommt. Der Sync-Code liegt
+  // separat und bleibt ebenfalls erhalten.
+  function reset(current) {
     const fresh = createDefaultData();
+    if (current) {
+      const latest = current.goalSets && current.goalSets[current.goalSets.length - 1];
+      if (latest) {
+        fresh.goalSets = [{
+          id: uid('goalset'),
+          label: '1. Trimester',
+          startDate: todayISO(),
+          goals: JSON.parse(JSON.stringify(latest.goals))
+        }];
+      }
+      if (Array.isArray(current.presets)) fresh.presets = current.presets;
+      if (Array.isArray(current.supplementPresets)) fresh.supplementPresets = current.supplementPresets;
+      if (current.migrations) fresh.migrations = Object.assign({}, current.migrations, fresh.migrations);
+    }
     save(fresh);
     return fresh;
   }
