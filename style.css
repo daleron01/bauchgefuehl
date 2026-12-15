@@ -319,6 +319,18 @@ button { cursor: pointer; font-family: inherit; }
   color: var(--accent-strong);
 }
 
+.btn-danger {
+  width: 100%;
+  padding: 13px;
+  border-radius: 13px;
+  border: 1px solid var(--ring-warn);
+  background: transparent;
+  color: var(--ring-warn);
+  font-size: 0.98rem;
+  font-weight: 600;
+  font-family: inherit;
+}
+
 /* Lists */
 .item-list { list-style: none; margin: 0; padding: 0; }
 

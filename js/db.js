@@ -106,11 +106,25 @@ window.PT = window.PT || {};
       // verschiebt sich nur die angezeigte SSW - Mahlzeiten/Tagebuch hängen
       // am echten Kalenderdatum und bleiben unangetastet.
       ovulationDate: null,
+      // Frische Daten haben schon den aktuellen Stand - die Migrationen für
+      // Bestandsgeräte dürfen hier nicht nochmal laufen (sonst z. B. doppeltes
+      // Ziel-Set durch die Cholin-Migration).
+      migrations: { cholin1000: true, supplementPresetsV2: true },
       // Absichtlich kein Zeitstempel: "noch nie etwas eingetragen" muss beim
       // Sync-Vergleich immer als das Älteste gelten, sonst würde ein frisches,
       // leeres Gerät echte Einträge vom anderen Gerät überschreiben.
       updatedAt: null
     };
+  }
+
+  // Bewusster Neustart (z. B. neue Schwangerschaft): alle Einträge weg,
+  // zurück auf die Startwerte. Wird normal mit Zeitstempel gespeichert, damit
+  // der Neustart per Sync auch auf dem anderen Gerät ankommt. Der Sync-Code
+  // liegt separat und bleibt erhalten.
+  function reset() {
+    const fresh = createDefaultData();
+    save(fresh);
+    return fresh;
   }
 
   // Platz für künftige Migrationen, wenn sich die Datenstruktur mal ändert.
@@ -207,5 +221,5 @@ window.PT = window.PT || {};
     return prefix + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
   }
 
-  ns.db = { load, save, uid, todayISO, STORAGE_KEY, SCHEMA_VERSION };
+  ns.db = { load, save, reset, uid, todayISO, STORAGE_KEY, SCHEMA_VERSION };
 })(window.PT);

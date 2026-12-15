@@ -157,6 +157,7 @@ window.PT = window.PT || {};
     el('newGoalSetBtn').addEventListener('click', addGoalSet);
     el('exportBtn').addEventListener('click', () => ns.backup.exportData(data));
     el('importFile').addEventListener('change', handleImport);
+    el('resetBtn').addEventListener('click', resetAllData);
     el('saveSyncCodeBtn').addEventListener('click', connectSync);
     el('clearSyncCodeBtn').addEventListener('click', disconnectSync);
 
@@ -989,6 +990,17 @@ window.PT = window.PT || {};
         e.target.value = '';
       }
     );
+  }
+
+  function resetAllData() {
+    if (!confirm('Wirklich ALLE Daten auf diesem Gerät löschen und neu starten? Das lässt sich nicht rückgängig machen (außer mit einem vorher exportierten Backup).')) return;
+    data = db.reset();
+    currentDate = db.todayISO();
+    el('ovulationInput').value = '';
+    el('weightInput').value = '';
+    populateGoalSetSelect();
+    renderAll();
+    alert('Alles zurückgesetzt. Trag in den Einstellungen das Eisprungdatum und dein Gewicht neu ein.');
   }
 
   function migrateAndUse(imported) {
