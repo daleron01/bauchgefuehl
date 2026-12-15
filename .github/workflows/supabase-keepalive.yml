@@ -1,24 +1,39 @@
 name: Supabase Keep-Alive
 
-# Supabase pausiert Free-Tier-Projekte automatisch nach 7 Tagen ohne
-# API-Aktivität. Dieser Job ruft alle 3 Tage harmlos die bestehende
-# get_sync_data-Funktion mit einem Fantasie-Code auf (trifft nie einen
-# echten Sync-Code, verändert nichts) - zählt für Supabase aber als
-# echte Datenbank-Aktivität und verhindert so das automatische Pausieren.
+# Supabase pausiert Free-Tier-Projekte nach 7 Tagen ohne Aktivität. Ein
+# reiner Lesezugriff hat 2026 nicht verlässlich gereicht, daher schreibt
+# dieser Job alle 3 Tage einen winzigen Datensatz unter einem Fantasie-Code
+# (trifft nie einen echten Sync-Code, echte Daten bleiben unberührt).
+#
+# curl -f: antwortet Supabase nicht (z. B. pausiert), schlägt der Lauf fehl
+# und GitHub schickt eine E-Mail - Frühwarnung statt stiller Ausfall.
+#
+# GitHub deaktiviert zeitgesteuerte Workflows nach 60 Tagen ohne Push. Der
+# letzte Schritt schaltet den Workflow deshalb selbst wieder ein, das setzt
+# diesen Zähler zurück.
 on:
   schedule:
     - cron: '0 6 */3 * *'
   workflow_dispatch:
 
+permissions:
+  actions: write
+
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Supabase RPC
+      - name: Ping Supabase (Schreibzugriff)
         run: |
-          curl -sS -X POST \
-            "https://rrbskvfxwjryxvrehemh.supabase.co/rest/v1/rpc/get_sync_data" \
+          curl -fsS -X POST \
+            "https://rrbskvfxwjryxvrehemh.supabase.co/rest/v1/rpc/set_sync_data" \
             -H "apikey: sb_publishable_CPt0fqMyvUg7IgoxYrRrUw_G8B6s2js" \
             -H "Content-Type: application/json" \
-            -d '{"p_code": "__keepalive_ping_do_not_use__"}' \
+            -d "{\"p_code\": \"__keepalive_ping_do_not_use__\", \"p_data\": {\"keepalive\": \"$(date -u +%FT%TZ)\"}}" \
             -w "\nHTTP-Status: %{http_code}\n"
+
+      - name: Workflow aktiv halten
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/supabase-keepalive.yml/enable"
