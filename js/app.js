@@ -12,7 +12,7 @@ window.PT = window.PT || {};
   const el = (id) => document.getElementById(id);
 
   function init() {
-    el('ovulationInput').value = data.ovulationDate || '';
+    renderPregnancyAnchor();
     populateFoodList();
     populateSupplementSelect();
     populateGoalSetSelect();
@@ -32,6 +32,7 @@ window.PT = window.PT || {};
       data = result.data;
       db.save(data, { preserveTimestamp: true, silent: true });
       populateGoalSetSelect();
+      renderPregnancyAnchor();
       renderAll();
       renderDiaryHistory();
     }
@@ -143,6 +144,8 @@ window.PT = window.PT || {};
     el('nextWeek').addEventListener('click', () => changeWeek(1));
     el('jumpTodayBtn').addEventListener('click', jumpToday);
     el('saveOvulationBtn').addEventListener('click', saveOvulation);
+    el('pregnancyAnchorType').addEventListener('change', onPregnancyAnchorTypeChange);
+    el('ovulationInput').addEventListener('input', updatePregnancyAnchorHints);
     el('foodInput').addEventListener('input', populateUnitSelect);
     el('addMealBtn').addEventListener('click', addMeal);
     el('addSupplementBtn').addEventListener('click', addSupplement);
@@ -191,8 +194,65 @@ window.PT = window.PT || {};
     renderAll();
   }
 
+  // SSW-Grundlage: entweder erster Tag der letzten Periode oder geschätzter
+  // Eisprung. Gerechnet wird intern immer mit ovulationDate; bei Periode wird
+  // es daraus abgeleitet (+14 Tage) und das eingegebene Datum zusätzlich als
+  // lmpDate gemerkt, damit das Feld beim nächsten Öffnen wieder dasselbe zeigt.
+  function currentAnchorType() {
+    if (data.pregnancyAnchorType) return data.pregnancyAnchorType;
+    return data.ovulationDate && !data.lmpDate ? 'ovulation' : 'lmp';
+  }
+
+  function renderPregnancyAnchor() {
+    const type = currentAnchorType();
+    el('pregnancyAnchorType').value = type;
+    el('ovulationInput').value = (type === 'lmp' ? data.lmpDate : data.ovulationDate) || '';
+    updatePregnancyAnchorHints();
+  }
+
+  function formatDateDE(dateISO) {
+    return new Date(dateISO + 'T00:00:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function updatePregnancyAnchorHints() {
+    const type = el('pregnancyAnchorType').value;
+    const value = el('ovulationInput').value;
+    el('pregnancyAnchorLabel').textContent = type === 'lmp' ? 'Erster Tag der letzten Periode' : 'Geschätzter Eisprung';
+    const derived = el('pregnancyAnchorDerived');
+    if (!value) {
+      derived.textContent = '';
+    } else if (type === 'lmp') {
+      derived.textContent = `Daraus ergibt sich ein Eisprung um den ${formatDateDE(ns.pregnancy.ovulationFromLMP(value))} (SSW 2+0).`;
+    } else {
+      const lmp = new Date(new Date(value + 'T00:00:00').getTime() - 14 * 86400000);
+      derived.textContent = `Das entspricht einem ersten Periodentag um den ${lmp.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })} (SSW 0+0).`;
+    }
+  }
+
+  function onPregnancyAnchorTypeChange() {
+    // Beim Umschalten das bereits bekannte Datum in der jeweils anderen Form zeigen.
+    const type = el('pregnancyAnchorType').value;
+    const value = el('ovulationInput').value;
+    if (value) {
+      const ms = new Date(value + 'T00:00:00').getTime();
+      const shifted = new Date(type === 'ovulation' ? ms + 14 * 86400000 : ms - 14 * 86400000);
+      const offset = shifted.getTimezoneOffset() * 60000;
+      el('ovulationInput').value = new Date(shifted.getTime() - offset).toISOString().slice(0, 10);
+    }
+    updatePregnancyAnchorHints();
+  }
+
   function saveOvulation() {
-    data.ovulationDate = el('ovulationInput').value || null;
+    const type = el('pregnancyAnchorType').value;
+    const value = el('ovulationInput').value || null;
+    data.pregnancyAnchorType = type;
+    if (type === 'lmp') {
+      data.lmpDate = value;
+      data.ovulationDate = ns.pregnancy.ovulationFromLMP(value);
+    } else {
+      data.lmpDate = null;
+      data.ovulationDate = value;
+    }
     db.save(data);
     renderAll();
     alert('Gespeichert. Die Schwangerschaftswoche wird jetzt entsprechend angezeigt.');
@@ -257,7 +317,7 @@ window.PT = window.PT || {};
       el('sswNumber').textContent = 'SSW –';
       sizeEl.hidden = true;
       el('sswBody').textContent =
-        'Trag dein geschätztes Eisprungdatum in den Einstellungen ein, um hier deine Schwangerschaftswoche und Infos dazu zu sehen.';
+        'Trag in den Einstellungen den ersten Tag deiner letzten Periode oder dein geschätztes Eisprungdatum ein, um hier deine Schwangerschaftswoche und Infos dazu zu sehen.';
     }
 
     el('monthLabel').textContent = formatMonthLabel(days);
@@ -993,19 +1053,21 @@ window.PT = window.PT || {};
   }
 
   function resetAllData() {
-    if (!confirm('Wirklich alle Einträge löschen und neu starten? Mahlzeiten, Nahrungsergänzung, Tagebuch, Gewicht und Eisprungdatum werden gelöscht. Ziele und Vorauswahlen bleiben. Das lässt sich nicht rückgängig machen (außer mit einem vorher exportierten Backup).')) return;
+    if (!confirm('Wirklich alle Einträge löschen und neu starten? Mahlzeiten, Nahrungsergänzung, Tagebuch, Gewicht und Periode/Eisprung werden gelöscht. Ziele und Vorauswahlen bleiben. Das lässt sich nicht rückgängig machen (außer mit einem vorher exportierten Backup).')) return;
     data = db.reset(data);
     currentDate = db.todayISO();
-    el('ovulationInput').value = '';
+    renderPregnancyAnchor();
     el('weightInput').value = '';
     populateGoalSetSelect();
     renderAll();
-    alert('Alles zurückgesetzt. Trag in den Einstellungen das Eisprungdatum und dein Gewicht neu ein.');
+    alert('Alles zurückgesetzt. Trag in den Einstellungen die letzte Periode (oder den Eisprung) und dein Gewicht neu ein.');
   }
 
   function migrateAndUse(imported) {
     db.save(imported);
     const fresh = db.load();
+    data = fresh;
+    renderPregnancyAnchor();
     populateGoalSetSelect();
     renderAll();
     return fresh;

@@ -106,6 +106,11 @@ window.PT = window.PT || {};
       // verschiebt sich nur die angezeigte SSW - Mahlzeiten/Tagebuch hängen
       // am echten Kalenderdatum und bleiben unangetastet.
       ovulationDate: null,
+      // Womit die SSW festgelegt wurde: 'lmp' (erster Tag der letzten Periode,
+      // dann steht das Datum zusätzlich in lmpDate) oder 'ovulation'.
+      // Gerechnet wird immer mit ovulationDate.
+      pregnancyAnchorType: 'lmp',
+      lmpDate: null,
       // Frische Daten haben schon den aktuellen Stand - die Migrationen für
       // Bestandsgeräte dürfen hier nicht nochmal laufen (sonst z. B. doppeltes
       // Ziel-Set durch die Cholin-Migration).
@@ -137,6 +142,7 @@ window.PT = window.PT || {};
       }
       if (Array.isArray(current.presets)) fresh.presets = current.presets;
       if (Array.isArray(current.supplementPresets)) fresh.supplementPresets = current.supplementPresets;
+      if (current.pregnancyAnchorType) fresh.pregnancyAnchorType = current.pregnancyAnchorType;
       if (current.migrations) fresh.migrations = Object.assign({}, current.migrations, fresh.migrations);
     }
     save(fresh);
@@ -162,6 +168,9 @@ window.PT = window.PT || {};
     if (data.supplementPresets === undefined) data.supplementPresets = DEFAULT_SUPPLEMENT_PRESETS.slice();
     if (!Array.isArray(data.supplementPresets)) data.supplementPresets = [];
     if (data.ovulationDate === undefined) data.ovulationDate = null;
+    // Bestandsdaten kannten nur das Eisprungdatum.
+    if (data.lmpDate === undefined) data.lmpDate = null;
+    if (data.pregnancyAnchorType === undefined) data.pregnancyAnchorType = data.ovulationDate ? 'ovulation' : 'lmp';
     if (data.updatedAt === undefined) data.updatedAt = null;
     // Neuer Nährstoff Folsäure: bestehenden Ziel-Sätzen ergänzen, ohne
     // vorhandene Werte anzufassen.

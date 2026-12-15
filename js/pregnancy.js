@@ -19,6 +19,12 @@ window.PT = window.PT || {};
     return new Date(date.getTime() - offset).toISOString().slice(0, 10);
   }
 
+  // Erster Tag der letzten Periode -> Eisprung (SSW 0+0 -> SSW 2+0, also +14 Tage).
+  function ovulationFromLMP(lmpDateISO) {
+    if (!lmpDateISO) return null;
+    return formatISO(new Date(parseISO(lmpDateISO).getTime() + 14 * MS_PER_DAY));
+  }
+
   // Liefert { week, day } für ein Datum, oder null ohne Eisprungdatum.
   function calcSSW(ovulationDateISO, targetDateISO) {
     if (!ovulationDateISO) return null;
@@ -98,5 +104,5 @@ window.PT = window.PT || {};
     { week: 42, size: 'weiterhin kürbisgroß', body: 'Bei dir: Eine Geburtseinleitung wird ab jetzt häufig besprochen. Beim Baby: Die Plazenta arbeitet mit nachlassender Leistung, eine engmaschige Überwachung ist jetzt Standard.' }
   ];
 
-  ns.pregnancy = { calcSSW, weekStartDate, daysOfWeek, getWeekInfo };
+  ns.pregnancy = { calcSSW, weekStartDate, daysOfWeek, getWeekInfo, ovulationFromLMP };
 })(window.PT);
